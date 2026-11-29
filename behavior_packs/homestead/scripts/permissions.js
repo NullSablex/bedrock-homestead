@@ -119,14 +119,26 @@ export function memberOf(claim, playerId) {
 /**
  * May this player take this action here?
  *
- * Ownership and native operator access come before the ordinary flags, because
- * a claim that could lock out its own owner or the server staff is a trap.
+ * Ownership and native operator access come before the ordinary flags, unless
+ * the claim asks for its rules to bind them too (`bindsManagers`): the owner
+ * of a private claim, or the operators of a public one. Entry is never bound,
+ * because a rule that throws the owner off their own land is a trap; and
+ * management goes through mayManage, which this does not touch.
  */
+export function bindsManagers(claim) {
+  return claim?.selfRules === true;
+}
+
+function isPublic(claim) {
+  return claim.public === true || claim.ownerId === "homestead:public";
+}
+
 export function may(claim, player, action) {
   if (!ACTIONS.includes(action)) return false;
   if (!claim) return true;
-  if (isOperator(player)) return true;
-  if (claim.ownerId === player.id) return true;
+  const bound = action !== "enter" && bindsManagers(claim);
+  if (isOperator(player) && !(bound && isPublic(claim))) return true;
+  if (claim.ownerId === player.id && !bound) return true;
 
   const member = memberOf(claim, player.id);
   if (member) return memberFlags(claim, member)[action];

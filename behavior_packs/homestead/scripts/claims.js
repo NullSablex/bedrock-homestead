@@ -1,7 +1,7 @@
 import { load, loadForWrite, save, isBroken } from "./store.js";
 import { CONFIG } from "./config.js";
 import { t } from "./msg.js";
-import { contains, areaOf, sizeOf, conflicts, shapeFrom, isValidShape } from "./shape.js";
+import { contains, areaOf, sizeOf, conflicts, isValidShape } from "./shape.js";
 import { may } from "./permissions.js";
 import { MEMBER_DEFAULTS, GUEST_DEFAULTS } from "./actions.js";
 import { defaultMobRules } from "./mobs.js";
@@ -339,6 +339,16 @@ export function updateClaim(claim, fields) {
 /** May this player take this action here? The rules live in permissions.js. */
 export function mayDo(claim, player, action) {
   return may(claim, player, action);
+}
+
+/**
+ * May this player put a marking point here?
+ *
+ * Whoever manages a claim may always mark on it, even when its rules bind
+ * them: otherwise turning that option on would make the boundary uneditable.
+ */
+export function mayMark(claim, player) {
+  return mayManage(claim, player) || mayDo(claim, player, "place");
 }
 
 /** Shorthand for the commonest question: may they change the blocks here? */

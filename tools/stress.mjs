@@ -194,6 +194,22 @@ for (let mask = 0; mask < 1 << ACTIONS.length; mask++) {
     check(permissions.may(claim, player("admin", true), action), "admin denied");
   }
 }
+// Rules that bind managers: the owner of a private claim and the operators of
+// a public one follow the public flags, except entry; nobody else changes.
+{
+  const closed = maskFlags(0);
+  const own = { ownerId: "owner", guests: closed, members: [], selfRules: true };
+  check(!permissions.may(own, player("owner"), "place"), "bound owner could still place");
+  check(permissions.may(own, player("owner"), "enter"), "bound owner was refused entry");
+  check(permissions.may(own, player("admin", true), "place"), "private binding removed operator access");
+  check(claims.mayMark(own, player("owner")), "bound owner could not mark their own boundary");
+  check(claims.mayManage(own, player("owner")), "bound owner lost management");
+  const pub = { ownerId: "homestead:public", public: true, guests: closed, members: [], selfRules: true };
+  check(!permissions.may(pub, player("admin", true), "break"), "bound operator could still break in a public claim");
+  check(permissions.may(pub, player("admin", true), "enter"), "bound operator was refused entry");
+  check(claims.mayMark(pub, player("admin", true)), "bound operator could not mark a public boundary");
+  check(permissions.may({ ...pub, selfRules: false }, player("admin", true), "break"), "unbound operator lost access");
+}
 check(!permissions.may(undefined, player("admin", true), "unknown"), "unknown action was allowed");
 check(!permissions.may(
   { ownerId: "owner", guests: maskFlags(0), members: [] },
@@ -634,6 +650,19 @@ check(projectiles.reflectIncoming(
   { x1: 0, x2: 4, z1: 0, z2: 4 },
   { x: 1, y: 65, z: 1 }, { x: 2, y: 65, z: 2 }, { x: 1, y: 0, z: 1 }
 ) === undefined, "projectile born inside was reflected");
+
+// A shooter pressed against the wall releases the projectile already inside.
+// Tracked from the shooter's column, it is still an incoming projectile, and
+// it goes back to the outer face of the wall rather than into the shooter.
+{
+  const box = { dimension: "minecraft:overworld", heightMode: "full", x1: 0, x2: 4, z1: 0, z2: 4 };
+  const shooter = { x: -0.3, y: 65, z: 2 };
+  const spawned = { x: 0.4, y: 65, z: 2 };
+  const hit = projectiles.firstEntry([box], "minecraft:overworld", shooter, spawned, { x: 2, y: 0, z: 0 });
+  check(hit?.velocity.x === -2, "projectile released across the wall was let in");
+  const back = projectiles.outsidePoint(shooter, spawned, hit.alongTravel);
+  check(back.x < 0 && back.x > shooter.x - 1e-9, "projectile was not returned to the outer face of the wall");
+}
 
 // The patrol looks ahead over every claim: the end point alone missed a
 // projectile that crossed a narrow claim in one tick, and the one it was

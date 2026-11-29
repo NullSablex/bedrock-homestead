@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0-beta.3 - 2026-11-29
+
+- Projectiles released by a shooter pressed against an area's boundary are
+  reflected instead of passing inside.
+- New option to make an area's public rules apply to its owner, or to native
+  operators on a public area. Entry is never refused to them, and they can
+  still manage and redraw the area.
+- Projectiles shot by players who manage an area are not reflected.
+- After updating from an earlier beta, players who see raw text keys in the
+  menu must delete the cached Homestead packs (Settings > Storage).
+- CI reorganized into a single entry workflow that runs only the affected
+  checks.
+
 ## 1.1.0-beta.2 - 2026-11-26
 
 - Projectile ricochet can be turned off per area and stays on by default.

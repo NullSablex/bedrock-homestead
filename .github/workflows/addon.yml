@@ -1,27 +1,32 @@
-name: check
+name: Add-on
 
+# Reusable: called by ci.yml when the packs, the tooling or the Cargo inputs
+# change.
 on:
-  push:
-    branches: [master]
-  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
 
 permissions:
   contents: read
 
 jobs:
-  static-checks:
+  build:
+    name: Verify, stress and package
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Rust components
         run: rustup component add rustfmt clippy
 
       - name: Rust formatting
         run: cargo fmt --all --check
-
-      - name: Rust check
-        run: cargo check --workspace --all-targets
 
       - name: Rust Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings -W clippy::pedantic

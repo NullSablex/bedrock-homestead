@@ -23,7 +23,7 @@ import { mobRules, MOB_KINDS } from "./mobs.js";
 import { combatRules } from "./combat.js";
 import { reflectsProjectiles } from "./projectiles.js";
 import {
-  guestFlags, explainFlags, overridesOf, memberOf,
+  guestFlags, explainFlags, overridesOf, memberOf, bindsManagers,
 } from "./permissions.js";
 import {
   groupsOf, createGroup, saveGroup, deleteGroup, rulesOf,
@@ -228,7 +228,7 @@ function claimHere(player) {
   player.sendMessage(t("homestead.claim.created.hint"));
 }
 
-function markedStatus(player, shape) {
+function markedStatus(_player, shape) {
   if (!shape) return t("homestead.ui.select.second");
   const { width, depth } = sizeOf(shape);
   return t("homestead.ui.select.size", `${width}x${depth}`, areaOf(shape));
@@ -579,10 +579,16 @@ function showClaimRules(player, claim) {
 
   for (const action of ACTIONS) form.toggle(t(PERMISSION_KEYS[action]), values[action]);
   form.divider();
+  const publicArea = isPublicClaim(claim);
+  const selfRules = bool(bindsManagers(claim));
+  form.toggle(t(publicArea ? "homestead.ui.rules.self.public" : "homestead.ui.rules.self"), selfRules, {
+    description: t(publicArea ? "homestead.ui.rules.self.public.hint" : "homestead.ui.rules.self.hint"),
+  });
   saveButton(form, () => {
     if (!canManageNow(player, claim)) return;
     claim.guests = Object.fromEntries(ACTIONS.map((action) => [action, values[action].getData()]));
-    player.sendMessage(updateClaim(claim, ["guests"])
+    claim.selfRules = selfRules.getData() === true;
+    player.sendMessage(updateClaim(claim, ["guests", "selfRules"])
       ? t("homestead.rules.saved")
       : t("homestead.storage.failed"));
     showClaim(player, claim);
