@@ -1,40 +1,50 @@
+# CodeQL advanced setup. Reusable: called by ci.yml when the add-on or the
+# workflows change; the weekly run keeps the master baseline current with new
+# queries.
 name: CodeQL
 
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
+  workflow_call:
   schedule:
-    # Weekly, so a newly published rule finds old code without waiting for a
-    # commit that may never come.
     - cron: '17 5 * * 2'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   analyze:
-    name: Analyze JavaScript
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
-      security-events: write  # upload results to code scanning
+      contents: read
+      security-events: write   # upload the SARIF results
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The add-on is plain JavaScript in the game's sandbox: no network, no
+        # filesystem, no credentials. The quality queries still catch what can
+        # exist there: unreachable code, always-true comparisons, a variable
+        # used before assignment.
+        language: [ actions, javascript-typescript ]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The add-on is plain JavaScript running inside the game's sandbox: no
-      # network, no filesystem, no credentials. Most of what CodeQL hunts for
-      # cannot exist here. It is worth running anyway for the classes that can:
-      # unreachable code, comparisons that are always true, a promise nobody
-      # awaits, a variable used before assignment.
-      - uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      # init and analyze must stay on the same version: CodeQL refuses a run
+      # whose steps disagree. Dependabot updates them together (see the
+      # actions group in dependabot.yml).
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
+          build-mode: none
           queries: security-and-quality
 
-      - uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
-          category: /language:javascript-typescript
+          category: "/language:${{ matrix.language }}"

@@ -164,7 +164,7 @@ export const CONFIG = {
   credits: {
     name: "Homestead",
     author: "NullSablex",
-    version: "1.1.0-beta.2",
+    version: "1.1.0-beta.3",
     license: "MPL-2.0",
     /**
      * Two forms of the same address, because two surfaces have two widths. A

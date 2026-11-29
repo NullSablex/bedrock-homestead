@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { CONFIG } from "./config.js";
-import { allClaims, mayBuild } from "./claims.js";
+import { allClaims, mayBuild, mayManage } from "./claims.js";
 import { contains, isPolygon } from "./shape.js";
 import { subscribeSafe } from "./safe.js";
 
@@ -137,15 +137,47 @@ function shooterOf(entity) {
   }
 }
 
-function track(entity) {
+/**
+ * Where a new projectile really came from.
+ *
+ * A shooter pressed against the boundary releases the projectile already
+ * across it: the spawn point is ahead of the shooter's body. Starting the
+ * track at the spawn point made it look born inside, and it was let in. The
+ * shooter's own column, at the projectile's height, is the true start.
+ */
+function originOf(entity) {
+  const spawn = { ...entity.location };
+  try {
+    const owner = entity.getComponent("minecraft:projectile")?.owner;
+    if (owner?.isValid && owner.dimension.id === entity.dimension.id) {
+      return { x: owner.location.x, y: spawn.y, z: owner.location.z };
+    }
+  } catch { /* owner gone or unreadable */ }
+  return spawn;
+}
+
+function track(entity, spawned) {
   try {
     if (!entity.getComponent("minecraft:projectile")) return;
     active.set(entity.id, {
       entity,
       dimension: entity.dimension.id,
-      previous: { ...entity.location },
+      // A projectile loaded with its chunk has no shooter nearby to start from.
+      previous: spawned ? originOf(entity) : { ...entity.location },
     });
   } catch { /* entity disappeared before it could be tracked */ }
+}
+
+/** Just outside the wall the segment from->at crossed, on the `from` side. */
+export function outsidePoint(from, at, alongTravel) {
+  const length = Math.hypot(at.x - from.x, at.z - from.z);
+  if (alongTravel >= 1 || length < 1e-9) return { ...from };
+  const t = Math.max(0, alongTravel - 0.3 / length);
+  return {
+    x: from.x + (at.x - from.x) * t,
+    y: from.y + (at.y - from.y) * t,
+    z: from.z + (at.z - from.z) * t,
+  };
 }
 
 /** Below this a projectile is resting: stuck in a block or on the ground. */
@@ -166,7 +198,7 @@ export function patrolProjectiles() {
       const velocity = entity.getVelocity();
       const moving = Math.abs(velocity.x) + Math.abs(velocity.y) + Math.abs(velocity.z) > RESTING;
       const shooter = shooterOf(entity);
-      const exempt = (claim) => Boolean(shooter && mayBuild(claim, shooter));
+      const exempt = (claim) => Boolean(shooter && (mayManage(claim, shooter) || mayBuild(claim, shooter)));
 
       // Look ahead: the game moves and collides the projectile before scripts
       // run, so a check of where it already is lands one tick after the hit.
@@ -185,8 +217,12 @@ export function patrolProjectiles() {
         entity.getComponent("minecraft:projectile")?.shoot(ahead.velocity);
         state.previous = current;
       } else if (behind) {
-        entity.teleport(state.previous, { dimension: entity.dimension });
+        // Back to the outer face of the wall, not to the previous position:
+        // for a fresh projectile that is the shooter's own body.
+        const outside = outsidePoint(state.previous, current, behind.alongTravel);
+        entity.teleport(outside, { dimension: entity.dimension });
         entity.getComponent("minecraft:projectile")?.shoot(behind.velocity);
+        state.previous = outside;
       } else {
         state.previous = current;
       }
@@ -198,7 +234,7 @@ export function patrolProjectiles() {
 }
 
 export function registerProjectiles() {
-  subscribeSafe(world.afterEvents, "entitySpawn", (event) => track(event.entity));
-  subscribeSafe(world.afterEvents, "entityLoad", (event) => track(event.entity));
+  subscribeSafe(world.afterEvents, "entitySpawn", (event) => track(event.entity, true));
+  subscribeSafe(world.afterEvents, "entityLoad", (event) => track(event.entity, false));
   system.runInterval(patrolProjectiles, CONFIG.projectiles.everyTicks);
 }

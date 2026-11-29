@@ -1,25 +1,45 @@
 version: 2
+
+# One entry per area, so each update PR only touches (and only triggers the CI
+# checks of) its own area: the xtask tooling, the workflows and the docs.
 updates:
-  # The add-on itself has no dependencies - it ships the JavaScript the game
-  # runs. What can drift is the CI toolchain, and a stale pinned action is the
-  # most likely source of a broken build here.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build(deps)
+    labels:
+      - dependencies
+    groups:
+      tooling:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Grouped: actions that must move together, like CodeQL's init and analyze,
+  # arrive in one pull request instead of two that each fail alone.
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 5
     commit-message:
-      prefix: "ci"
+      prefix: ci(deps)
     labels:
       - dependencies
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
 
-  # The docs toolchain is pinned so the site builds the same a year from now.
-  # These updates are proposed, never automatic.
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    open-pull-requests-limit: 5
     commit-message:
-      prefix: "docs"
+      prefix: docs(deps)
     labels:
       - dependencies
       - documentation

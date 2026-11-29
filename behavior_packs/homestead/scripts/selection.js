@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import { CONFIG } from "./config.js";
 import { subscribeSafe } from "./safe.js";
 import { loadForWrite, save } from "./store.js";
-import { allClaims, claimAt, mayDo } from "./claims.js";
+import { allClaims, claimAt, mayMark } from "./claims.js";
 import { shapeFrom, isPolygon } from "./shape.js";
 import { holdingTool } from "./items.js";
 
@@ -281,7 +281,7 @@ function placePost(dimension, location, player) {
   for (let up = 1; up <= cfg.searchUp; up++) {
     const at = { x: location.x, y: location.y + up, z: location.z };
     const claim = claimAt(dimension.id, at);
-    if (claim && !mayDo(claim, player, "place")) continue;
+    if (claim && !mayMark(claim, player)) continue;
     const candidate = blockAt(dimension, at);
     if (!candidate) break;
     if (!candidate.isAir) continue;
@@ -324,7 +324,7 @@ function lightsFor(dimension, selection, player) {
 
     for (const at of inward) {
       const claim = claimAt(dimension.id, at);
-      if (claim && !mayDo(claim, player, "place")) continue;
+      if (claim && !mayMark(claim, player)) continue;
       const block = blockAt(dimension, at);
       // Into free air only: a light is a hint, and no hint is worth taking a
       // block out of somebody's wall for.
@@ -657,7 +657,7 @@ export function markCorner(player, location) {
   }
 
   const claimed = claimAt(player.dimension.id, location);
-  if (claimed && !mayDo(claimed, player, "place")) {
+  if (claimed && !mayMark(claimed, player)) {
     return { corners: selection?.corners.length ?? 0, marked: false, denied: claimed };
   }
 
@@ -686,7 +686,7 @@ export function markCorner(player, location) {
     }
 
     const targetClaim = claimAt(player.dimension.id, location);
-    if (targetClaim && !mayDo(targetClaim, player, "place")) {
+    if (targetClaim && !mayMark(targetClaim, player)) {
       return { corners: selection.corners.length, marked: false, denied: targetClaim };
     }
     if (!addPointAt(player.dimension, selection, index, location, player)) {
@@ -758,7 +758,7 @@ export function markCorner(player, location) {
   }
 
   const targetClaim = claimAt(player.dimension.id, target);
-  if (targetClaim && !mayDo(targetClaim, player, "place")) {
+  if (targetClaim && !mayMark(targetClaim, player)) {
     return { corners: selection.corners.length, marked: false, denied: targetClaim };
   }
 

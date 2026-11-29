@@ -18,8 +18,16 @@ inside a claim is moved to a safe position outside it instead of becoming
 trapped at the border. By default every claim reflects arrows and
 throwable projectiles that are about to cross its boundary from outside,
 including fast ones that would cross a narrow claim within a single tick.
-Projectiles shot by players who may build in the area are not reflected. The
+Projectiles shot by players who manage or may build in the area are not
+reflected. A projectile released from just outside the boundary, by a
+shooter pressed against it, is reflected as well. The
 owner can turn ricochet off per area in the **Projectiles** option.
+
+By default an area's owner, and native operators, are not bound by its rules.
+The **Apply to me too** option in the public rules makes them binding for the
+owner of a private area; on a public area the same option is **Apply to
+operators too**. Entry is never refused to them, and they can still manage and
+redraw the area.
 
 ## People and groups
 

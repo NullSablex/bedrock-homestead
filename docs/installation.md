@@ -23,6 +23,15 @@ files from the latest release. Install both halves and attach both UUIDs to the
 world. For a Realm, import a world with both packs enabled or manage its packs
 through the Realm world settings.
 
+## Updating
+
+Pre-releases of the same version keep the same pack version, and Bedrock
+clients keep a downloaded resource pack by its UUID and version. A player who
+joined a server running an earlier beta can keep using the old copy, which
+shows new menu entries as raw keys such as `homestead.ui.projectiles.on`.
+Delete the cached Homestead packs on that device (Settings > Storage) and join
+again.
+
 ## Development installation
 
 The repository keeps the unpacked sources in `behavior_packs/homestead` and

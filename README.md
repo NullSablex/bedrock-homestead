@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MPL--2.0-blue)
 ![Minecraft Bedrock](https://img.shields.io/badge/Bedrock-1.26+-orange)
 ![Script API](https://img.shields.io/badge/%40minecraft%2Fserver-2.9.0-orange)
-[![Check](https://github.com/NullSablex/bedrock-homestead/actions/workflows/check.yml/badge.svg)](https://github.com/NullSablex/bedrock-homestead/actions/workflows/check.yml)
+[![CI](https://github.com/NullSablex/bedrock-homestead/actions/workflows/ci.yml/badge.svg)](https://github.com/NullSablex/bedrock-homestead/actions/workflows/ci.yml)
 [![Docs](https://github.com/NullSablex/bedrock-homestead/actions/workflows/docs.yml/badge.svg)](https://nullsablex.github.io/bedrock-homestead/)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NullSablex/bedrock-homestead/badge)](https://scorecard.dev/viewer/?uri=github.com/NullSablex/bedrock-homestead)
 

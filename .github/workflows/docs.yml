@@ -1,38 +1,23 @@
-name: docs
+name: Docs
 
+# Reusable: called by ci.yml when documentation inputs change. Publishes to
+# GitHub Pages only for pushes to master (or a manual run on master).
 on:
-  push:
-    branches: [master]
-    paths:
-      - docs/**
-      - zensical.toml
-      - requirements-docs.in
-      - requirements-docs.txt
-      - .github/workflows/docs.yml
-  pull_request:
-    paths:
-      - docs/**
-      - zensical.toml
-      - requirements-docs.in
-      - requirements-docs.txt
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# A queued deploy should wait rather than cancel: half a published site is
-# worse than a late one.
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
+    name: Build documentation
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -46,22 +31,33 @@ jobs:
       - name: Install locked docs toolchain
         run: pip install --require-hashes -r requirements-docs.txt
 
-      # --strict turns a broken internal link into a failed build.
-      - name: Build site
+      - name: Build without warnings
         run: zensical build --strict
 
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - name: Prepare GitHub Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: site/
 
   deploy:
-    # Pull requests build the site to catch breakage, but never publish it.
-    if: github.event_name != 'pull_request'
+    name: Publish documentation
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    # A queued deploy waits rather than cancels: half a published site is
+    # worse than a late one.
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
