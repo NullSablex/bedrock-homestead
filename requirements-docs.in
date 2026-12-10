@@ -3,4 +3,4 @@
 #
 # Zensical builds the site from zensical.toml. It brings its own theme and
 # search, so nothing else is needed.
-zensical==0.1.3
+zensical==0.1.5
