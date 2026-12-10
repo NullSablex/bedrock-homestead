@@ -77,3 +77,16 @@ body:
       label: Changes to config.js
       description: Only the values you changed from the defaults.
       render: js
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the plugin it is about.
+      options:
+        - "Gameplay (scripts, entities, items)"
+        - "Visuals (models, textures, animations)"
+        - "Build and tooling"
+        - "Not sure / general"
+    validations:
+      required: false

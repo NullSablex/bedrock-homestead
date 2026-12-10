@@ -1,0 +1,241 @@
+{
+  "$comment": "Read by .github/labeler.py; a push here syncs the labels.",
+  "labels": [
+    {
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "Something does not work as documented",
+      "aliases": [
+        "fix"
+      ]
+    },
+    {
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "New feature or improvement",
+      "aliases": [
+        "feat"
+      ]
+    },
+    {
+      "name": "documentation",
+      "color": "0075ca",
+      "description": "Documentation",
+      "aliases": [
+        "docs"
+      ]
+    },
+    {
+      "name": "dependencies",
+      "color": "0366d6",
+      "description": "Dependency or toolchain update",
+      "aliases": [
+        "deps"
+      ]
+    },
+    {
+      "name": "security",
+      "color": "b60205",
+      "description": "Security advisory or fix"
+    },
+    {
+      "name": "breaking",
+      "color": "d93f0b",
+      "description": "Breaking change",
+      "aliases": [
+        "major",
+        "breaking-change"
+      ]
+    },
+    {
+      "name": "ci",
+      "color": "1d76db",
+      "description": "CI, workflows and repository automation"
+    },
+    {
+      "name": "build",
+      "color": "c5def5",
+      "description": "Build, packaging and release scripts"
+    },
+    {
+      "name": "refactor",
+      "color": "fbca04",
+      "description": "Refactor without behavior change"
+    },
+    {
+      "name": "performance",
+      "color": "f9d0c4",
+      "description": "Performance",
+      "aliases": [
+        "perf"
+      ]
+    },
+    {
+      "name": "tests",
+      "color": "bfd4f2",
+      "description": "Tests",
+      "aliases": [
+        "test"
+      ]
+    },
+    {
+      "name": "chore",
+      "color": "fef2c0",
+      "description": "Internal maintenance"
+    },
+    {
+      "name": "triage",
+      "color": "ededed",
+      "description": "Waiting for a maintainer to look at it"
+    },
+    {
+      "name": "area: gameplay",
+      "color": "5319e7",
+      "description": "Area: Gameplay (scripts, entities, items)"
+    },
+    {
+      "name": "area: visuals",
+      "color": "5319e7",
+      "description": "Area: Visuals (models, textures, animations)"
+    },
+    {
+      "name": "area: tooling",
+      "color": "5319e7",
+      "description": "Area: Build and tooling"
+    },
+    {
+      "name": "translation",
+      "color": "c2e0c6",
+      "description": "Translations (.lang files)"
+    }
+  ],
+  "types": {
+    "feat": "enhancement",
+    "fix": "bug",
+    "docs": "documentation",
+    "ci": "ci",
+    "build": "build",
+    "refactor": "refactor",
+    "perf": "performance",
+    "test": "tests",
+    "chore": "chore",
+    "style": "chore",
+    "revert": "chore"
+  },
+  "rules": [
+    {
+      "labels": [
+        "security",
+        "dependencies"
+      ],
+      "title": [
+        "^(RUSTSEC|GHSA|CVE)-"
+      ]
+    },
+    {
+      "labels": [
+        "documentation"
+      ],
+      "paths": [
+        "^docs/",
+        "\\.md$",
+        "^zensical\\.toml$"
+      ]
+    },
+    {
+      "labels": [
+        "ci"
+      ],
+      "paths": [
+        "^\\.github/"
+      ]
+    },
+    {
+      "labels": [
+        "dependencies"
+      ],
+      "paths": [
+        "(^|/)Cargo\\.lock$",
+        "(^|/)package-lock\\.json$",
+        "^requirements-docs\\.txt$",
+        "^rust-toolchain\\.toml$"
+      ]
+    },
+    {
+      "labels": [
+        "tests"
+      ],
+      "paths": [
+        "(^|/)tests?/",
+        "(^|/)tests?\\.rs$",
+        "\\.test\\.ts$"
+      ]
+    },
+    {
+      "labels": [
+        "translation"
+      ],
+      "paths": [
+        "(^|/)texts/[^/]+\\.lang$"
+      ]
+    },
+    {
+      "labels": [
+        "translation"
+      ],
+      "title": [
+        "\\btranslat"
+      ]
+    }
+  ],
+  "area_question": [
+    "Area"
+  ],
+  "areas": [
+    {
+      "label": "area: gameplay",
+      "options": [
+        "Gameplay (scripts, entities, items)"
+      ],
+      "paths": [
+        "^behavior_packs/homestead/(?!texts/)"
+      ],
+      "keywords": [
+        "\\bscript",
+        "entit",
+        "\\bitem",
+        "\\bblock"
+      ]
+    },
+    {
+      "label": "area: visuals",
+      "options": [
+        "Visuals (models, textures, animations)"
+      ],
+      "paths": [
+        "^resource_packs/homestead/(?!texts/)"
+      ],
+      "keywords": [
+        "texture",
+        "model",
+        "animation",
+        "\\bvisual"
+      ]
+    },
+    {
+      "label": "area: tooling",
+      "options": [
+        "Build and tooling"
+      ],
+      "paths": [
+        "^tools/",
+        "^xtask/"
+      ],
+      "keywords": [
+        "\\bbuild\\b",
+        "\\.mcaddon",
+        "\\bpack(age|ing)\\b"
+      ]
+    }
+  ]
+}
