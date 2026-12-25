@@ -3,31 +3,44 @@ tag-template: 'v$RESOLVED_VERSION'
 
 categories:
   - title: Security
-    labels: [security]
+    when:
+      labels: [security]
   - title: Added
-    labels: [enhancement, feature]
+    when:
+      labels: [enhancement, feature]
   - title: Fixed
-    labels: [bug]
+    when:
+      labels: [bug]
   - title: Translations
-    labels: [translation]
+    when:
+      labels: [translation]
   - title: Documentation
-    labels: [documentation]
+    when:
+      labels: [documentation]
   - title: Internal
-    labels: [chore, ci, refactor]
+    when:
+      labels: [chore, ci, refactor]
 
-# Item loss and duplication are the failures that matter most in an add-on
-# meant to prevent exactly those, so they move the minor digit rather than the
-# patch one.
-version-resolver:
-  major:
-    labels: [breaking]
-  minor:
-    labels: [enhancement, feature, security]
-  patch:
-    labels: [bug, chore, ci, documentation, translation, refactor]
-  default: patch
+  # Item loss and duplication are the failures that matter most in an add-on
+  # meant to prevent exactly those, so they move the minor digit rather than the
+  # patch one. The highest matching increment wins; the entry with no condition
+  # is the fallback when no label matches.
+  - type: version-resolver
+    semver-increment: major
+    when:
+      labels: [breaking]
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      labels: [enhancement, feature, security]
+  - type: version-resolver
+    semver-increment: patch
+    when:
+      labels: [bug, chore, ci, documentation, translation, refactor]
+  - type: version-resolver
+    semver-increment: patch
 
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 no-changes-template: '- No user-visible changes'
 
 # The draft is a starting point, not the release notes. The published body is
